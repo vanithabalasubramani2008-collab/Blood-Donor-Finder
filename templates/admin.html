@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Blood Donor Finder{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <div class="section-title" style="text-align: left; margin-bottom: 30px;">
+        <h2>Admin Dashboard</h2>
+        <p>Manage, view, and update donor registry records.</p>
+    </div>
+
+    <!-- Dashboard Statistics Overview -->
+    <div class="dashboard-stats">
+        <!-- Stat 1: Total Registered -->
+        <div class="stat-box">
+            <div class="stat-icon-wrapper red">
+                <svg viewBox="0 0 24 24">
+                    <path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 5.5A3.5 3.5 0 1 1 9 2A3.5 3.5 0 0 1 12.5 5.5M20 17V19H18V17S18 14.11 15.62 13.25C17.7 13.68 20 15 20 17M17.5 5.5A3.5 3.5 0 1 1 14 2A3.5 3.5 0 0 1 17.5 5.5Z"/>
+                </svg>
+            </div>
+            <div class="stat-details">
+                <h3>{{ total_donors }}</h3>
+                <p>Total Registered</p>
+            </div>
+        </div>
+        
+        <!-- Stat 2: Available Donors -->
+        <div class="stat-box">
+            <div class="stat-icon-wrapper green">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 15l-5-5 1.41-1.41L10 13.17l7.59-7.59L19 7l-8 10z"/>
+                </svg>
+            </div>
+            <div class="stat-details">
+                <h3>{{ available_donors }}</h3>
+                <p>Available Donors</p>
+            </div>
+        </div>
+        
+        <!-- Stat 3: Unavailable Donors -->
+        <div class="stat-box">
+            <div class="stat-icon-wrapper red" style="background-color: #fef3f2; color: #f04438;">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M12,4C7.58,4 4,7.58 4,12C4,16.42 7.58,20 12,20C16.42,20 20,16.42 20,12C20,7.58 16.42,4 12,4M12,9A1,1 0 0,1 13,10V14A1,1 0 0,1 12,15A1,1 0 0,1 11,14V10A1,1 0 0,1 12,9M12,17A1,1 0 1,1 11,18A1,1 0 0,1 12,17Z"/>
+                </svg>
+            </div>
+            <div class="stat-details">
+                <h3>{{ unavailable_donors }}</h3>
+                <p>Unavailable Donors</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donors Table Container -->
+    <div class="admin-table-container">
+        <div class="table-header-bar">
+            <div class="table-title">Registered Donors List</div>
+        </div>
+        
+        <table class="responsive-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Blood Group</th>
+                    <th>City</th>
+                    <th>Phone Number</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if donors %}
+                    {% for donor in donors %}
+                        <tr>
+                            <td><strong>{{ donor.id }}</strong></td>
+                            <td>{{ donor.fullname }} {% if donor.is_admin %}<span style="font-size: 0.75rem; background-color: var(--dark-navy); color: white; padding: 2px 6px; border-radius: 4px; margin-left: 5px;">Admin</span>{% endif %}</td>
+                            <td><span class="donor-blood-group" style="padding: 4px 8px; font-size: 0.9rem;">{{ donor.blood_group }}</span></td>
+                            <td>{{ donor.city }}</td>
+                            <td>{{ donor.phone }}</td>
+                            <td>
+                                <span class="badge {% if donor.availability == 'Available' %}badge-available{% else %}badge-unavailable{% endif %}">
+                                    {{ donor.availability }}
+                                </span>
+                            </td>
+                            <td class="table-actions">
+                                <!-- View Button (triggers modal populate in JS) -->
+                                <button class="btn-icon btn-view btn-view-modal"
+                                        data-name="{{ donor.fullname }}"
+                                        data-blood="{{ donor.blood_group }}"
+                                        data-age="{{ donor.age }}"
+                                        data-gender="{{ donor.gender }}"
+                                        data-phone="{{ donor.phone }}"
+                                        data-email="{{ donor.email }}"
+                                        data-city="{{ donor.city }}"
+                                        data-address="{{ donor.address }}"
+                                        data-lastdonation="{{ donor.last_donation }}"
+                                        data-availability="{{ donor.availability }}">
+                                    View
+                                </button>
+                                
+                                <!-- Edit Route -->
+                                <a href="{{ url_for('edit_donor', id=donor.id) }}" class="btn-icon btn-edit">Edit</a>
+                                
+                                <!-- Delete Route -->
+                                <form action="{{ url_for('delete_donor', id=donor.id) }}" method="POST" style="display: inline;" onsubmit="return confirmDelete('{{ donor.id }}', '{{ donor.fullname|escape }}')">
+                                    <button type="submit" class="btn-icon btn-delete">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 40px;">No donor records found.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- View Donor Modal -->
+    <div class="modal" id="viewModal">
+        <div class="modal-content">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <div class="modal-header">
+                <span class="modal-blood-badge" id="modalBloodGroup">O+</span>
+                <h3 class="modal-name" id="modalName">Donor Name</h3>
+            </div>
+            
+            <div class="modal-body">
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">Age</span>
+                    <span class="modal-detail-value" id="modalAge">28</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">Gender</span>
+                    <span class="modal-detail-value" id="modalGender">Male</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">Phone</span>
+                    <span class="modal-detail-value" id="modalPhone">9876543210</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">Email</span>
+                    <span class="modal-detail-value" id="modalEmail">donor@email.com</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">City</span>
+                    <span class="modal-detail-value" id="modalCity">Mumbai</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">Address</span>
+                    <span class="modal-detail-value" id="modalAddress">Address text here</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">Last Blood Donation</span>
+                    <span class="modal-detail-value" id="modalLastDonation">2026-05-12</span>
+                </div>
+                <div class="modal-detail-item">
+                    <span class="modal-detail-label">Availability Status</span>
+                    <span class="modal-detail-value badge badge-available" id="modalAvailability">Available</span>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Donor - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="form-container form-container-wide">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('admin_dashboard') }}" style="color: var(--primary-red); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+            <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M20,11H7.83l5.59-5.59L12,4l-8,8 8,8 1.41-1.41L7.83,13H20V11Z"/></svg>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <h2 class="form-title">Edit Donor Record</h2>
+    <p class="form-subtitle">Update details for donor ID: <strong>{{ donor.id }}</strong> ({{ donor.fullname }})</p>
+    
+    <form action="{{ url_for('update_donor', id=donor.id) }}" method="POST" id="editForm" novalidate>
+        <div class="form-grid">
+            
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="fullname" class="form-label">Full Name *</label>
+                <input type="text" id="fullname" name="fullname" class="form-control" value="{{ donor.fullname }}" required>
+                <div class="error-message" id="nameError">Name is required</div>
+            </div>
+            
+            <!-- Age -->
+            <div class="form-group">
+                <label for="age" class="form-label">Age * (18 to 60)</label>
+                <input type="number" id="age" name="age" class="form-control" value="{{ donor.age }}" required>
+                <div class="error-message" id="ageError">Age must be between 18 and 60</div>
+            </div>
+            
+            <!-- Gender -->
+            <div class="form-group">
+                <label for="gender" class="form-label">Gender *</label>
+                <select id="gender" name="gender" class="form-control" required>
+                    <option value="Male" {% if donor.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if donor.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if donor.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+                <div class="error-message" id="genderError">Please select gender</div>
+            </div>
+            
+            <!-- Blood Group -->
+            <div class="form-group">
+                <label for="blood_group" class="form-label">Blood Group *</label>
+                <select id="blood_group" name="blood_group" class="form-control" required>
+                    <option value="A+" {% if donor.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                    <option value="A-" {% if donor.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                    <option value="B+" {% if donor.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                    <option value="B-" {% if donor.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                    <option value="AB+" {% if donor.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                    <option value="AB-" {% if donor.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                    <option value="O+" {% if donor.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                    <option value="O-" {% if donor.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                </select>
+                <div class="error-message" id="bloodError">Please select blood group</div>
+            </div>
+            
+            <!-- Phone Number -->
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number * (10 digits)</label>
+                <input type="tel" id="phone" name="phone" class="form-control" value="{{ donor.phone }}" required>
+                <div class="error-message" id="phoneError">Phone number must be exactly 10 digits</div>
+            </div>
+            
+            <!-- Email Address -->
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address *</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ donor.email }}" required>
+                <div class="error-message" id="emailError">Please enter a valid email</div>
+            </div>
+            
+            <!-- City -->
+            <div class="form-group">
+                <label for="city" class="form-label">City *</label>
+                <input type="text" id="city" name="city" class="form-control" value="{{ donor.city }}" required>
+                <div class="error-message" id="cityError">City is required</div>
+            </div>
+            
+            <!-- Availability -->
+            <div class="form-group">
+                <label for="availability" class="form-label">Availability Status *</label>
+                <select id="availability" name="availability" class="form-control">
+                    <option value="Available" {% if donor.availability == 'Available' %}selected{% endif %}>Available</option>
+                    <option value="Unavailable" {% if donor.availability == 'Unavailable' %}selected{% endif %}>Unavailable</option>
+                </select>
+            </div>
+            
+            <!-- Address -->
+            <div class="form-group full-width">
+                <label for="address" class="form-label">Address *</label>
+                <textarea id="address" name="address" rows="3" class="form-control" required>{{ donor.address }}</textarea>
+                <div class="error-message" id="addressError">Address is required</div>
+            </div>
+            
+            <!-- Last Blood Donation Date -->
+            <div class="form-group full-width">
+                <label for="last_donation" class="form-label">Last Blood Donation Date</label>
+                <input type="date" id="last_donation" name="last_donation" class="form-control" value="{{ donor.last_donation }}">
+            </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary form-submit">Update Donor Details</button>
+    </form>
+</div>
+{% endblock %}

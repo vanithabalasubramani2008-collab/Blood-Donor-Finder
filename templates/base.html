@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Blood Donor Finder{% endblock %} - Save Lives</title>
+    <!-- Meta Tags for SEO -->
+    <meta name="description" content="Blood Donor Finder - A Web-Based Blood Donation Management System. Find local blood donors instantly, register as a donor, and help save lives in your community.">
+    <meta name="keywords" content="blood donor, blood donation, blood finder, find blood, blood group, save lives">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container navbar">
+            <a href="{{ url_for('home') }}" class="nav-logo">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12,2C12,2 6,8.5 6,13A6,6 0 0,0 12,19A6,6 0 0,0 18,13C18,8.5 12,2 12,2M12,17A4,4 0 0,1 8,13C8,10.2 11.2,5.8 12,4.8C12.8,5.8 16,10.2 16,13A4,4 0 0,1 12,17M15,10H13V8H11V10H9V12H11V14H13V12H15V10Z" />
+                </svg>
+                <span>Blood Donor Finder</span>
+            </a>
+            
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{{ url_for('home') }}" class="{% if request.path == '/' %}active{% endif %}">Home</a></li>
+                <li><a href="{{ url_for('search') }}" class="{% if request.path == '/search' or request.path == '/donor-list' %}active{% endif %}">Search</a></li>
+                
+                {% if session.get('user_id') %}
+                    {% if session.get('is_admin') %}
+                        <li><a href="{{ url_for('admin_dashboard') }}" class="{% if request.path == '/admin' or 'edit' in request.path %}active{% endif %}">Admin Dashboard</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('logout') }}" class="nav-btn">Logout</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('register') }}" class="{% if request.path == '/register' %}active{% endif %}">Register as Donor</a></li>
+                    <li><a href="{{ url_for('login') }}" class="{% if request.path == '/login' %}active{% endif %}">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container">
+        <!-- Flash Messages for success/error feedback -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                            <span>{{ message }}</span>
+                            <button class="alert-close">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <h3>
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,2C12,2 6,8.5 6,13A6,6 0 0,0 12,19A6,6 0 0,0 18,13C18,8.5 12,2 12,2M12,17A4,4 0 0,1 8,13C8,10.2 11.2,5.8 12,4.8C12.8,5.8 16,10.2 16,13A4,4 0 0,1 12,17M15,10H13V8H11V10H9V12H11V14H13V12H15V10Z" />
+                    </svg>
+                    Blood Donor Finder
+                </h3>
+                <p>Blood Donor Finder is a web-based blood donation management system connecting voluntary donors with those in need. Join us today, register as a donor, and help save precious lives in your community.</p>
+            </div>
+            
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('home') }}">Home</a></li>
+                    <li><a href="{{ url_for('search') }}">Search Donors</a></li>
+                    {% if session.get('user_id') %}
+                        {% if session.get('is_admin') %}
+                            <li><a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
+                        {% endif %}
+                        <li><a href="{{ url_for('logout') }}">Logout</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('register') }}">Register as Donor</a></li>
+                        <li><a href="{{ url_for('login') }}">Donor Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="footer-contact">
+                <h4>Contact Us</h4>
+                <p>
+                    <svg viewBox="0 0 24 24"><path d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"/></svg>
+                    123 Life Save Street, Medical Zone, Mumbai, India
+                </p>
+                <p>
+                    <svg viewBox="0 0 24 24"><path d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"/></svg>
+                    +91 98765 43210
+                </p>
+                <p>
+                    <svg viewBox="0 0 24 24"><path d="M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,8L12,13L4,8V6L12,11L20,6V8Z"/></svg>
+                    support@blooddonorfinder.org
+                </p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 Blood Donor Finder. All rights reserved. Designed for College Project.</p>
+        </div>
+    </footer>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

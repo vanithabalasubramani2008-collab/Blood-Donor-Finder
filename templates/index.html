@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Blood Donor Finder{% endblock %}
+
+{% block content %}
+    <!-- Hero Banner Section -->
+    <section class="hero-section">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <h1>Find a <span>Blood Donor</span> Nearby & Save a Life</h1>
+                <p>Blood Donor Finder connects voluntary blood donors with patients in urgent need. Register today to become a lifesaver, or search our verified directory of active donors instantly.</p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Register as Donor</a>
+                    <a href="{{ url_for('search') }}" class="btn btn-secondary">Find Blood Donor</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="hero-image-placeholder">
+                    <!-- Blood Drop Heart SVG -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,2C12,2 6,8.5 6,13A6,6 0 0,0 12,19A6,6 0 0,0 18,13C18,8.5 12,2 12,2M12,17A4,4 0 0,1 8,13C8,10.2 11.2,5.8 12,4.8C12.8,5.8 16,10.2 16,13A4,4 0 0,1 12,17M15,10H13V8H11V10H9V12H11V14H13V12H15V10Z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="section-title">
+            <h2>About Blood Donor Finder</h2>
+            <p>Empowering communities to coordinate and solve emergency blood shortages.</p>
+        </div>
+        <div class="about-grid">
+            <div class="about-text">
+                <h3>Our Mission</h3>
+                <p>We believe that no one should suffer due to the unavailability of blood. Our platform bridges the gap between generous blood donors and patients facing medical emergencies, surgeries, or chronic conditions.</p>
+                <p>By automating the registration and search processes, we ensure that locating compatible donors is fast, secure, and completely free of charge.</p>
+                
+                <div class="about-stats">
+                    <div class="stat-card">
+                        <h4>100%</h4>
+                        <p>Voluntary Donors</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Zero</h4>
+                        <p>Hidden Fees</p>
+                    </div>
+                </div>
+            </div>
+            <div class="about-text">
+                <h3>Who Can Donate Blood?</h3>
+                <p>Most people can give blood if they are in good health. Here are the basic requirements to participate:</p>
+                <ul style="list-style-type: none; margin-top: 15px;">
+                    <li style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <svg style="width: 20px; height: 20px; fill: var(--primary-red);" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 15l-5-5 1.41-1.41L10 13.17l7.59-7.59L19 7l-8 10z"/></svg>
+                        <span>Age: Between 18 and 60 years old.</span>
+                    </li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <svg style="width: 20px; height: 20px; fill: var(--primary-red);" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 15l-5-5 1.41-1.41L10 13.17l7.59-7.59L19 7l-8 10z"/></svg>
+                        <span>Weight: Minimum 45 kg (varies by region).</span>
+                    </li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <svg style="width: 20px; height: 20px; fill: var(--primary-red);" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 15l-5-5 1.41-1.41L10 13.17l7.59-7.59L19 7l-8 10z"/></svg>
+                        <span>Interval: At least 3 months since the last donation.</span>
+                    </li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                        <svg style="width: 20px; height: 20px; fill: var(--primary-red);" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 15l-5-5 1.41-1.41L10 13.17l7.59-7.59L19 7l-8 10z"/></svg>
+                        <span>Health: Free from major active infections or diseases.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <div class="section-title">
+            <h2>Key Platform Features</h2>
+            <p>Our system is designed with ease, speed, and safety in mind.</p>
+        </div>
+        <div class="features-grid">
+            <!-- Feature 1 -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"/>
+                    </svg>
+                </div>
+                <h3>Quick Donor Search</h3>
+                <p>Filter donors by blood group and city to locate verified contacts nearby in seconds during emergencies.</p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                    </svg>
+                </div>
+                <h3>Donor Registration</h3>
+                <p>Register as a blood donor, manage your availability status, and let people contact you when they need your help.</p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,2C11.5,2 11,2.19 10.59,2.59L2.59,10.59C1.78,11.4 1.78,12.6 2.59,13.41L10.59,21.41C11,21.81 11.5,22 12,22C12.5,22 13,21.81 13.41,21.41L21.41,13.41C22.22,12.6 22.22,11.4 21.41,10.59L13.41,2.59C13,2.19 12.5,2 12,2M12,5A3,3 0 0,1 15,8A3,3 0 0,1 12,11A3,3 0 0,1 9,8A3,3 0 0,1 12,5M12,13C14.7,13 17,14.3 17,16V18H7V16C7,14.3 9.3,13 12,13Z"/>
+                    </svg>
+                </div>
+                <h3>Secure Administration</h3>
+                <p>Dedicated admin panel to manage, edit, and audit donor records safely to ensure data consistency and validity.</p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

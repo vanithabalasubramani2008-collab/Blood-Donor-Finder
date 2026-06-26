@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Blood Donor Finder{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 class="form-title">Donor Login</h2>
+    <p class="form-subtitle">Enter your registered email and password to log in.</p>
+    
+    <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+        <!-- Email -->
+        <div class="form-group">
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="Enter your email address" required>
+        </div>
+        
+        <!-- Password -->
+        <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary form-submit">Login</button>
+    </form>
+    
+    <p class="form-footer-text">New to Blood Donor Finder? <a href="{{ url_for('register') }}">Register here</a></p>
+</div>
+{% endblock %}
