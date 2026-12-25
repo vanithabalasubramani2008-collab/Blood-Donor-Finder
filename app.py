@@ -16,6 +16,7 @@ def get_db_connection(use_db=True):
     if use_db:
         return mysql.connector.connect(
             host=Config.DB_HOST,
+            port=Config.DB_PORT,
             user=Config.DB_USER,
             password=Config.DB_PASSWORD,
             database=Config.DB_NAME
@@ -23,25 +24,25 @@ def get_db_connection(use_db=True):
     else:
         return mysql.connector.connect(
             host=Config.DB_HOST,
+            port=Config.DB_PORT,
             user=Config.DB_USER,
             password=Config.DB_PASSWORD
         )
 
 def init_db():
     """
-    Automatically creates the database and populates tables with sample data
-    from database.sql if the donors table does not exist.
+    Initializes local databases automatically; hosted databases must be preconfigured.
     """
     conn = None
     try:
-        # Step 1: Connect without database to ensure database exists
-        conn = get_db_connection(use_db=False)
-        cursor = conn.cursor()
-        cursor.execute(f"CREATE DATABASE IF NOT EXISTS {Config.DB_NAME}")
-        cursor.close()
-        conn.close()
+        is_vercel = os.environ.get('VERCEL') == '1'
+        if not is_vercel:
+            conn = get_db_connection(use_db=False)
+            cursor = conn.cursor()
+            cursor.execute(f"CREATE DATABASE IF NOT EXISTS {Config.DB_NAME}")
+            cursor.close()
+            conn.close()
 
-        # Step 2: Connect with database to create and check table
         conn = get_db_connection(use_db=True)
         cursor = conn.cursor()
         
@@ -50,6 +51,11 @@ def init_db():
         table_exists = cursor.fetchone()
         
         if not table_exists:
+            if is_vercel:
+                print("The 'donors' table is missing. Initialize the configured database with database.sql.")
+                cursor.close()
+                return
+
             print("Table 'donors' does not exist. Executing database.sql...")
             sql_file_path = os.path.join(os.path.dirname(__file__), 'database.sql')
             if os.path.exists(sql_file_path):
@@ -230,7 +236,7 @@ def donor_list():
     city = request.args.get('city', '').strip()
 
     # Default to show all or filter if parameter exists
-    query = "SELECT fullname, blood_group, city, phone, email, last_donation, availability FROM donors"
+    query = "SELECT fullname, blood_group, city, address, phone, email, last_donation, availability FROM donors"
     params = []
     conditions = []
 
@@ -470,5 +476,8 @@ def logout():
     return redirect(url_for('home'))
 
 if __name__ == '__main__':
-    # Run the application in debug mode on port 5000
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(
+        debug=True,
+        host=os.environ.get('HOST', '0.0.0.0'),
+        port=int(os.environ.get('PORT', '5000'))
+    )

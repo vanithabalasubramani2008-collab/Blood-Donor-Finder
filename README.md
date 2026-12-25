@@ -77,55 +77,90 @@ Follow these step-by-step instructions to get the application running on your Wi
 ### Step 1: Install Prerequisites
 
 1. **Python**: Download and install Python (version 3.8 or higher) from [python.org](https://www.python.org/downloads/). Ensure you check **"Add Python to PATH"** during installation.
-2. **XAMPP**: Download and install XAMPP from [apachefriends.org](https://www.apachefriends.org/).
+2. **MySQL**: Use an existing MySQL Server installation or install XAMPP from [apachefriends.org](https://www.apachefriends.org/) for its bundled MySQL server. Apache is not required.
 
-### Step 2: Start MySQL Server in XAMPP
+### Step 2: Start MySQL Server
 
-1. Open the **XAMPP Control Panel**.
-2. Click **Start** next to the **MySQL** service (Apache is not needed since Flask runs its own web server, but you can start Apache if you want to use phpMyAdmin).
+Start the MySQL service from Windows Services (for example, `MySQL80`) or click **Start** next to **MySQL** in the XAMPP Control Panel. Flask serves the web app itself; Apache is not needed.
 
 ### Step 3: Setup Virtual Environment & Install Dependencies
 
 Open your command line terminal (PowerShell or Command Prompt) in the project root directory (`BloodDonorFinder/`) and run:
 
 ```bash
-# 1. Create a virtual environment
-python -m venv venv
-
-# 2. Activate the virtual environment
-# In PowerShell:
-.\venv\Scripts\Activate.ps1
-# Or in Command Prompt:
-.\venv\Scripts\activate.bat
-
-# 3. Install required Python packages
-pip install -r requirements.txt
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### Step 4: Configure Database Settings (Optional)
+### Step 4: Configure Database Settings
 
-Open `config.py` in an editor. By default, XAMPP configures MySQL with:
-* **Host**: `localhost`
-* **User**: `root`
-* **Password**: `""` (Empty password)
+The app defaults to XAMPP's usual local settings (`root` with an empty password). If your existing MySQL installation uses a password or a different account, create a `.env` file in the project root (it is ignored by Git) with your existing connection settings:
 
-If your local MySQL uses a different username or password, update the database credentials inside `config.py` accordingly.
+```dotenv
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_existing_mysql_password
+DB_NAME=blood_donor_finder
+SECRET_KEY=replace_with_a_long_random_value
+```
+
+Use the MySQL account you already configured; do not reset its password. Keep the real password only in `.env`, not in `config.py` or source control. Locally, the application creates the database and imports the schema and sample accounts when the `donors` table is missing. `database.sql` can be safely applied to an existing database; it does not drop donor records.
 
 ### Step 5: Start the Flask Application
 
 Run the application with the following command:
 
 ```bash
-python app.py
+.\.venv\Scripts\python.exe app.py
 ```
 
-*The Flask server will start. You will see output showing that the server is running on `http://127.0.0.1:5000/`.*
+*The Flask server will start on `0.0.0.0:5000`, which allows access from other devices on the same Wi-Fi/LAN network.*
 *The application will automatically connect to MySQL, create the `blood_donor_finder` database, and import all structure and sample records from `database.sql`.*
 
 ### Step 6: Open the Web Application
 
 Open your browser and navigate to:
-👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
+👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)** from the host computer.
+For a phone or another computer on the same network, find the host computer's IPv4 address (run `ipconfig`) and open `http://<HOST_IPV4_ADDRESS>:5000`, for example `http://192.168.1.20:5000`.
+
+When reopening the project in VS Code, start the MySQL service if needed, open a terminal in the project root, and run:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
+
+If port 5000 is already in use, set a different port before starting the app:
+
+```powershell
+$env:PORT = "5001"
+.\.venv\Scripts\python.exe app.py
+```
+
+Then open `http://127.0.0.1:5000` (or the port you selected) in your browser. Keep the terminal open while using the app; press `Ctrl+C` there to stop the server.
+
+---
+
+### Deploying to Vercel
+
+Vercel cannot connect to MySQL running on your laptop. Use a hosted MySQL-compatible database and make sure its network settings permit connections from your Vercel deployment.
+
+1. Create or select a database with your hosted database provider. If it does not yet have a `donors` table, run `database.sql` in that database's SQL console; it creates the table and adds sample accounts without deleting existing donor records. Do not run it if the table is already initialized unless you want the sample accounts added.
+2. In Vercel, open your project **Settings → Environment Variables** and add these values from your database provider:
+
+   | Name | Value |
+   | --- | --- |
+   | `DB_HOST` | Database hostname only (not `localhost` and no `https://`) |
+   | `DB_PORT` | Database port, usually `3306` |
+   | `DB_USER` | Database username |
+   | `DB_PASSWORD` | Database password |
+   | `DB_NAME` | The database name provisioned by your provider |
+   | `SECRET_KEY` | A long, random secret value |
+
+   Add the variables to **Production** (and **Preview** if needed). Never commit database credentials or put them in frontend code.
+3. Redeploy the project so the new environment variables are applied. Vercel does not receive your local `.env` file. The app uses the existing hosted schema; it does not try to create databases or tables from a Vercel function.
+
+If the page still reports a database error, check that the Vercel variables match the provider's connection details, that the database is reachable from the deployment, and that `database.sql` has been run against the selected database.
 
 ---
 

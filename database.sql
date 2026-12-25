@@ -1,12 +1,5 @@
--- Create database if not exists
-CREATE DATABASE IF NOT EXISTS blood_donor_finder;
-USE blood_donor_finder;
-
--- Drop table if exists
-DROP TABLE IF EXISTS donors;
-
 -- Create donors table
-CREATE TABLE donors (
+CREATE TABLE IF NOT EXISTS donors (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fullname VARCHAR(100) NOT NULL,
     age INT NOT NULL,
@@ -27,7 +20,7 @@ CREATE TABLE donors (
 -- Password for all accounts is 'password123'
 -- Hash: scrypt:32768:8:1$MXkZMHClWJANUE8F$5ffc15150f0209710c4085f818833eff556e570db076465fafcee4ae64cf96d1fb44047487234bb7f92499e72f22da953f2457e6dfc0084bfb6ab4cd130d6fd2
 
-INSERT INTO donors (fullname, age, gender, blood_group, phone, email, password, city, address, last_donation, availability, is_admin) VALUES
+INSERT IGNORE INTO donors (fullname, age, gender, blood_group, phone, email, password, city, address, last_donation, availability, is_admin) VALUES
 ('Admin User', 30, 'Male', 'O+', '9876543210', 'admin@blooddonor.com', 'scrypt:32768:8:1$MXkZMHClWJANUE8F$5ffc15150f0209710c4085f818833eff556e570db076465fafcee4ae64cf96d1fb44047487234bb7f92499e72f22da953f2457e6dfc0084bfb6ab4cd130d6fd2', 'Mumbai', 'Admin Office, Colaba', '2026-01-15', 'Available', 1),
 ('Amit Sharma', 28, 'Male', 'A+', '9876543211', 'amit.sharma@email.com', 'scrypt:32768:8:1$MXkZMHClWJANUE8F$5ffc15150f0209710c4085f818833eff556e570db076465fafcee4ae64cf96d1fb44047487234bb7f92499e72f22da953f2457e6dfc0084bfb6ab4cd130d6fd2', 'Mumbai', 'Flat 402, Shanti Vihar, Andheri West', '2026-04-10', 'Available', 0),
 ('Priya Patel', 24, 'Female', 'O-', '9876543212', 'priya.patel@email.com', 'scrypt:32768:8:1$MXkZMHClWJANUE8F$5ffc15150f0209710c4085f818833eff556e570db076465fafcee4ae64cf96d1fb44047487234bb7f92499e72f22da953f2457e6dfc0084bfb6ab4cd130d6fd2', 'Delhi', 'H-12, Green Park Main', '2026-05-01', 'Available', 0),
